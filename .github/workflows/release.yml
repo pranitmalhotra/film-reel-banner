@@ -1,0 +1,30 @@
+name: release
+# Push a tag like v1.1.0 to publish film-reel-banner.zip, the file people
+# upload under Settings > Capabilities > Skills in the Claude app.
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: pip install pillow numpy
+      - name: Tag must match the plugin version
+        run: |
+          v=$(python3 -c 'import json;print(json.load(open(".claude-plugin/plugin.json"))["version"])')
+          test "v$v" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != plugin version v$v"; exit 1; }
+      - run: python3 -m unittest discover -s tests -v
+      - name: Build skill zip (top-level folder must be film-reel-banner/)
+        run: cd skills && zip -qr ../film-reel-banner.zip film-reel-banner -x '*/__pycache__/*'
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: film-reel-banner.zip
+          generate_release_notes: true

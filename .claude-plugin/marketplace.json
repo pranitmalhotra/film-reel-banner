@@ -1,0 +1,11 @@
+{
+  "name": "film-reel-banner",
+  "owner": { "name": "pranitmalhotra" },
+  "plugins": [
+    {
+      "name": "film-reel-banner",
+      "source": "./",
+      "description": "A whole film, one strip a day, in your X banner."
+    }
+  ]
+}
