@@ -456,7 +456,13 @@ EDGE = (214, 160, 52)        # amber edge-code text
 BG_TOP, BG_BOT = (14, 13, 12), (6, 6, 6)
 
 
-BAND = 0.25            # height of each sprocket band relative to the frame
+# Strip proportions follow 35mm still film: a 24 mm frame on a 35 mm wide strip.
+BAND = 5.5 / 24        # sprocket band on each side, relative to the frame height
+PERF_W, PERF_H = 1.981, 2.794   # sprocket hole, mm
+PERF_PITCH = 4.75      # hole to hole along the film, mm
+PERF_INSET = 2.01      # film edge to hole, mm (frame numbers are printed here)
+PERF_RADIUS = 0.51
+SUPERSAMPLE = 4        # holes are drawn large and scaled down for clean corners
 GAP = 14               # space between frames
 MAX_STRIP = BANNER_H * 0.72   # keep clear of X's top/bottom crop and the avatar
 MIN_FRAME_H = 175      # smaller frames turn to mush on a phone
@@ -549,6 +555,40 @@ def load_frame(fdir: Path, idx: int, w: int, h: int, total: int):
     return im
 
 
+def grain_layer(rng, h: int, w: int, clump: float):
+    """Unit-variance noise, blurred slightly so it clumps like grain."""
+    n = rng.normal(0, 1, (h, w)).astype(np.float32)
+    n = np.asarray(Image.fromarray(((n * 40) + 128).clip(0, 255).astype(np.uint8))
+                   .filter(ImageFilter.GaussianBlur(clump))).astype(np.float32) - 128
+    return n / (n.std() or 1)
+
+
+def print_tone(a):
+    """Gentle print-film response for colour frames: more contrast, warmer highlights,
+    deeper and slightly cool shadows."""
+    x = a / 255
+    x = x + 0.55 * (x * x * (3 - 2 * x) - x)
+    lum = x.mean(axis=2, keepdims=True)
+    x = (x + lum ** 2 * np.array((0.035, 0.008, -0.04), np.float32)
+         + (1 - lum) ** 3 * np.array((-0.012, 0.004, 0.016), np.float32))
+    return np.clip(x * 255, 0, 255).astype(np.float32)
+
+
+def draw_perforations(img, sy: int, strip_h: int, mm: float):
+    """Two rows of sprocket holes running continuously along the film."""
+    S = SUPERSAMPLE
+    mask = Image.new("L", (BANNER_W * S, strip_h * S), 0)
+    d = ImageDraw.Draw(mask)
+    pitch, pw, ph, inset = (v * mm for v in (PERF_PITCH, PERF_W, PERF_H, PERF_INSET))
+    for i in range(int(BANNER_W / pitch) + 2):
+        px = i * pitch + 4
+        for py in (inset, strip_h - inset - ph):
+            d.rounded_rectangle([px * S, py * S, (px + pw) * S, (py + ph) * S],
+                                radius=PERF_RADIUS * mm * S, fill=255)
+    img.paste(PERF, (0, sy, BANNER_W, sy + strip_h),
+              mask.resize((BANNER_W, strip_h), Image.LANCZOS))
+
+
 def film_cell(im, idx: int):
     """Simulated 35mm print texture for one frame. Returns (image, (dx, dy) weave).
 
@@ -558,6 +598,9 @@ def film_cell(im, idx: int):
     rng = np.random.default_rng(1000 + idx)
     a = np.asarray(im).astype(np.float32)
     h, w = a.shape[:2]
+    mono = float(np.abs(a - a.mean(axis=2, keepdims=True)).mean()) < 4
+    if not mono:
+        a = print_tone(a)
     lum = a.mean(axis=2)
 
     # density flicker: each frame printed a touch lighter or darker
@@ -569,7 +612,6 @@ def film_cell(im, idx: int):
     if hi.any():
         glow = Image.fromarray((hi * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(max(2, h / 45)))
         glow = np.asarray(glow).astype(np.float32)[..., None] / 255
-        mono = float(np.abs(a - a.mean(axis=2, keepdims=True)).mean()) < 4
         tint = np.array((1.0, 1.0, 1.0) if mono else (1.0, 0.35, 0.12), np.float32)
         a += glow * tint * 38
 
@@ -580,12 +622,15 @@ def film_cell(im, idx: int):
     existing = 1.4826 * float(np.median(np.abs(hp)))
     add = math.sqrt(max(GRAIN_SIGMA ** 2 - existing ** 2, 0.0))
     if add > 0.5:
-        n = rng.normal(0, 1, (h, w)).astype(np.float32)
-        n = np.asarray(Image.fromarray(((n * 40) + 128).clip(0, 255).astype(np.uint8))
-                       .filter(ImageFilter.GaussianBlur(0.6))).astype(np.float32) - 128
-        n /= n.std() or 1
         l = np.clip(lum / 255, 0, 1)
-        a += (add * (0.35 + 2.6 * l * (1 - l)))[..., None] * n[..., None]
+        a += (add * (0.35 + 2.6 * l * (1 - l)))[..., None] * grain_layer(rng, h, w, 0.6)[..., None]
+        if not mono:
+            # colour stock has grain in each dye layer, blue the coarsest; scaled with
+            # `add` so an already-grainy source isn't piled on
+            for c, strength in enumerate((4.0, 3.5, 6.0)):
+                l = np.clip(a[..., c] / 255, 0, 1)
+                a[..., c] += (strength * add / GRAIN_SIGMA * (0.35 + 2.6 * l * (1 - l))
+                              * grain_layer(rng, h, w, 0.8))
 
     # gate weave: the frame sits a pixel or so off true in the gate
     dx, dy = (int(v) for v in np.clip(np.round(rng.normal(0, 0.8, 2)), -2, 2))
@@ -605,7 +650,7 @@ def total_days(cfg) -> int:
 
 def render_banner(cfg, sel, fdir: Path, day: int) -> Image.Image:
     L = layout(cfg)
-    k, gap, cw, fh, band = L["k"], L["gap"], L["cell_w"], L["frame_h"], L["band"]
+    k, gap, cw, fh = L["k"], L["gap"], L["cell_w"], L["frame_h"]
     total = cfg["total_frames"]
     D = total_days(cfg)
 
@@ -622,9 +667,19 @@ def render_banner(cfg, sel, fdir: Path, day: int) -> Image.Image:
     x_first = L["sliver"] + gap  # left edge of the first fully visible frame
     idxs = window(day, k)
     cells = [idxs[0] - 1] + idxs + [idxs[-1] + 1]  # slivers either side
-    fy = sy + band
-    by_idx = {p["index"]: p for p in sel["frames"]}
-    ef = font(max(10, int(band * 0.30)))
+    fy = sy + L["band"]
+    mm = fh / 24
+    draw_perforations(img, sy, L["strip_h"], mm)
+    ef = font(max(10, round(1.55 * mm)))
+    title = cfg["edge_text"][:30]
+    room = cw * 0.72     # from the title's start to just short of the next frame number
+    if d.textlength(title, font=ef) > room:
+        words = title.split()
+        while len(words) > 1 and d.textlength(" ".join(words), font=ef) > room:
+            words.pop()
+        title = " ".join(words)
+        while title and d.textlength(title, font=ef) > room:
+            title = title[:-1]
     film = cfg.get("look", "film") == "film"
 
     for n, idx in enumerate(cells):
@@ -640,30 +695,19 @@ def render_banner(cfg, sel, fdir: Path, day: int) -> Image.Image:
         ImageDraw.Draw(mask).rounded_rectangle([0, 0, cw - 1, fh - 1], radius=max(3, fh // 40), fill=255)
         img.paste(cell, (x + dx, fy + dy), mask)
 
-        # 4 perforations per frame, on the OUTER half of each band; edge codes on the
-        # inner half so text never collides with a hole.
-        pw, ph = max(8, int(pitch / 4 * 0.36)), max(9, int(band * 0.36))
-        top_py = sy + int(band * 0.12)
-        bot_py = sy + L["strip_h"] - int(band * 0.12) - ph
-        for pb in range(4):
-            px = int(x - gap / 2 + pitch * (pb + 0.5) / 4 - pw / 2)
-            for py in (top_py, bot_py):
-                d.rounded_rectangle([px, py, px + pw, py + ph], radius=max(2, ph // 3), fill=PERF)
-
+        # still-film edge print in the outer margins: frame number and title above,
+        # frame number and its half-frame mark below
         if 1 <= idx <= total:
-            code = f"{idx:05d}  {tc(by_idx[idx]['t'])}" if idx in by_idx else f"{idx:05d}"
-            inner_bot = bot_py - 2 - ef.size        # between hole and frame, bottom
-            inner_top = top_py + ph + 1            # between hole and frame, top
-            d.text((x + 4, inner_bot), code, font=ef, fill=EDGE)
-            if n % 2 == 1:
-                d.text((x + 4, inner_top), f"\u25B8 {cfg['edge_text']}"[:30], font=ef, fill=EDGE)
+            top, bot = sy + 1, sy + L["strip_h"] - ef.size - 2
+            d.text((x + cw * 0.08, top), f"{idx}", font=ef, fill=EDGE)
+            d.text((x + cw * 0.30, top), title, font=ef, fill=EDGE)
+            d.text((x + cw * 0.08, bot), f"\u25B8 {idx}", font=ef, fill=EDGE)
+            d.text((x + cw * 0.58, bot), f"\u25B8 {idx}A", font=ef, fill=EDGE)
 
     # label above the strip, top-right (bottom-left is covered by the avatar on X)
     if cfg.get("label", True):
         f1 = font(22)
-        first = idxs[0]
-        t = by_idx.get(min(first, total), {}).get("t", 0)
-        label = f"DAY {day:03d} / {D:03d}   ·   {tc(t)}"
+        label = f"DAY {day:03d} / {D:03d}"
         lb = d.textbbox((0, 0), label, font=f1)
         lx = BANNER_W - (lb[2] - lb[0]) - 48
         ly = max(14, sy - (lb[3] - lb[1]) - 26)

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+- The strip now follows 35mm still-film proportions: continuous sprocket holes and frame numbers with the title in the outer margins. Timecodes are gone from under the frames.
+- Film look on colour films: a gentle print tone and separate grain per colour layer. Black-and-white films keep their tones.
+- Removed the timecode from the top-right label, which now reads just `DAY 002 / 007`.
+- Less work for the person: the agent picks the browser, keeps the reel next to the film when it came from a shared folder, and copies each banner into the session itself before uploading.
+- Upload guide, from the first live test: prefer a browser that can upload files, and wait for the Edit profile dialog to close before leaving the page.
+- README image now shows a real reel (*Steamboat Willie*).
+
 ## 1.2.0
 - Film look, on by default: simulated grain, halation, gate weave and density flicker. Grain is only topped up, so an already-grainy scan gets little or none added. Each frame keeps the same grain on both days it appears.
 - `--look clean` on `init` or `render` turns it off; switching redraws every banner and keeps progress.

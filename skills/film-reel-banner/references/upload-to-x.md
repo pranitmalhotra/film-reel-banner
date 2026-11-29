@@ -6,6 +6,13 @@ X's markup changes often. The selectors below are starting points: if one misses
 find the control by its visible text or aria-label (`find` / `read_page`) rather than
 guessing coordinates.
 
+## Pick the browser first
+
+Use a browser tool that can **upload a file** (Claude in Chrome, Playwright). It takes
+seconds. The base64 route below works in browsers that can't, but it's slow: only use
+it if no upload-capable browser is available, and say so before starting. Choose the
+browser yourself (ask only if none is connected) and name it in the scheduled prompt.
+
 ## 0. Record the current banner (for verification)
 
 On `https://x.com/<handle>` run:
@@ -44,9 +51,18 @@ the browser supports:
 ### Route A: native file upload (preferred, costs no context)
 
 If the browser tool can set a file input from a path (Claude in Chrome
-`file_upload`, Playwright `setInputFiles`, etc.), upload the banner path to that input.
+`file_upload`, Playwright `setInputFiles`, etc.), upload a copy of the banner that the
+session owns. Make the copy first, every time, without asking the person: upload tools
+often refuse files elsewhere on disk, even in a folder you can read.
 
-### Route B: base64 injection (the desktop app's built-in browser)
+- Reel on this machine → copy the banner into the session's working or outputs folder.
+- Reel on a linked computer → stage it into the session (`device_stage_files`).
+
+Upload the copy. If you can't reach the reel at all, request access to its folder (a
+prompt they approve). Only if the copy is refused too, use Route B, and ask the person
+for help only when both routes fail.
+
+### Route B: base64 injection (browsers that can't upload files)
 
 X's Content-Security-Policy blocks fetching the image from any other site, so the bytes
 travel through the JavaScript calls. `reel.py b64` re-encodes to ≤110 KB (about 3 chunks).
@@ -77,7 +93,10 @@ travel through the JavaScript calls. `reel.py b64` re-encodes to ≤110 KB (abou
   Click **Apply** (`data-testid="applyButton"`).
 - Back in Edit profile, check that the header preview shows the film strip (one
   screenshot). Then click **Save** (`data-testid="Profile_Save_Button"`).
-- Touch nothing else in the dialog: name, bio, avatar and location stay as they are.
+- **Wait for the Edit profile dialog to close** before navigating anywhere. Leaving
+  early cancels the save and the old banner stays.
+- Touch nothing else in the dialog: name, bio, avatar, location and website stay as
+  they are.
 
 ## 4. Verify
 
@@ -99,8 +118,8 @@ Take a screenshot of the profile header, zoomed in on it.
    `DAY <day>` with today's day number from `next`. Today's number → posted: run
    `mark-posted --note "verified by screenshot"`. Yesterday's number → treat it as
    "the timestamp is the same" above.
-2. **Edge codes**, if the label is off: the first full frame's edge code (bottom-left
-   of the frame, e.g. `00041`) must equal `frames[0]` from `next`.
+2. **Frame numbers**, if the label is off: the number printed above the first full
+   frame, near its left edge (e.g. `41`), must equal `frames[0]` from `next`.
 3. **Still unsure** (header too small to read, or it doesn't match either day): don't
    mark the day posted. Run `mark-failed --reason unverified`. If the person is
    there, ask them to look at their profile; on their yes, run

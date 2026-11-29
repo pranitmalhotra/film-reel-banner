@@ -26,8 +26,9 @@ by then the banner has been stuck for at least two days.
 ## Per surface
 
 - **Claude app (claude.ai / desktop) with the computer linked:** create a scheduled task
-  that requires the local device, since both the reel folder and the built-in browser live
-  on the computer. The Claude desktop app must be open and online at run time. Tell the
+  that requires the local device, since both the reel folder and the browser live on the
+  computer. If the task can be given folder access when it's created, give it the reel
+  folder, so no run stops to ask. The Claude desktop app must be open and online at run time. Tell the
   person whether the task's runs need their approval for each action, and that they can
   switch it to automatic approval in the task's settings if their org allows it.
 - **Claude Code:** use its scheduling feature if present. Otherwise use an OS scheduler

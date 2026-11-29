@@ -181,6 +181,15 @@ class FilmLook(unittest.TestCase):
         self.assertGreater(added_clean, 2)
         self.assertLess(added_grainy, added_clean / 3)
 
+    def test_black_and_white_stays_neutral_and_colour_gets_colour_grain(self):
+        import numpy as np
+        from PIL import Image
+        bw = np.asarray(reel.film_cell(self.frame(), 3)[0]).astype(int)
+        self.assertTrue((bw[..., 0] == bw[..., 1]).all() and (bw[..., 1] == bw[..., 2]).all())
+        flat = Image.new("RGB", (320, 180), (170, 110, 60))
+        out = np.asarray(reel.film_cell(flat, 3)[0]).astype(float)
+        self.assertGreater((out[..., 0] - out[..., 2]).std(), 3)  # layers vary independently
+
     def test_weave_stays_small(self):
         for idx in range(200):
             dx, dy = reel.film_cell(self.frame(), idx)[1]

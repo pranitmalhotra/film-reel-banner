@@ -31,6 +31,12 @@ Trust its output over your own arithmetic about days and frames.
 
 ## Setup
 
+**Keep the person's part small.** They share the film; moving files around is your job.
+Never ask them to add, copy or stage the reel or a banner: copy what the browser needs
+into the session yourself. Pick the browser yourself too. Ask only for what they alone
+can do (sign in to X, connect the browser, approve a permission prompt) and the
+questions in these steps.
+
 1. **Get the video.** Three ways, take whichever the person uses:
    - attached in the chat (works for small files only);
    - a path they give you;
@@ -66,8 +72,10 @@ Trust its output over your own arithmetic about days and frames.
    python3 scripts/reel.py build "<reel>"      # analyse → select → extract → render → verify
    ```
    Tell the person `init`'s `summary` line in one sentence. `build` must end with
-   `"ok": true` and no `problems`. A feature film takes a few minutes. Reel folder:
-   `~/FilmReels/<film-slug>` on their computer, never a temporary workspace.
+   `"ok": true` and no `problems`. A feature film takes a few minutes. Put the reel on
+   their computer, never in a temporary workspace (see **Keep the person's part small**):
+   - the film came from a folder you can already write to → `<that folder>/FilmReels/<film-slug>`;
+   - otherwise → `~/FilmReels/<film-slug>`, requesting that access once if you need it.
    Needs ffmpeg, Python 3.9+, Pillow and numpy; install any that are missing.
 5. **Human checkpoint.** Show `<reel>/preview.jpg`: days 1–2 and the last two days.
    Ask for approval before anything goes public. The last days should show the film's

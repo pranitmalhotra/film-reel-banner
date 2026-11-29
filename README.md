@@ -8,7 +8,9 @@ Anyone who visits your profile daily watches it go by.
 
 Made for public-domain films, or films you have the rights to share.
 
-![Day 2 of three test films: scope (3 frames per banner), 16:9 (4), 4:3 (5)](docs/preview.jpg)
+![Steamboat Willie, days 2–4 of 7: each banner opens on the previous day's last frame](docs/preview.jpg)
+
+*Steamboat Willie* (1928, US public domain), days 2–4 of a seven-day reel.
 
 ## Install
 
