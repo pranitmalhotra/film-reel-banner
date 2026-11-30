@@ -10,7 +10,7 @@ Anyone who visits your profile daily watches it go by.
   <img src="docs/website-desktop.jpg" alt="Film Reel Banner website showing Steamboat Willie as a film strip in an X/Twitter profile banner" width="800">
 </p>
 <p align="center">
-  <a href="https://pranitmalhotra.github.io/film-reel-banner-website/">website</a>
+  <a href="https://pranitmalhotra.github.io/film-reel-banner-website/">Website</a>
 </p>
 
 ## Install
