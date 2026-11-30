@@ -1,3 +1,13 @@
+<p align="center">
+  <a href="https://pranitmalhotra.github.io/film-reel-banner-website/">
+    <img src="docs/website-desktop.jpg" alt="Film Reel Banner website showing Steamboat Willie as a film strip in an X/Twitter profile banner" width="800">
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://pranitmalhotra.github.io/film-reel-banner-website/">Website</a>
+</p>
+
 # Film Reel Banner
 
 **A whole film, one strip a day, in your X/Twitter banner.**
@@ -5,13 +15,6 @@
 Pick a film. Every morning your header moves forward a few frames, opening on the
 frame where yesterday's left off. A typical copy of *Nosferatu* runs about 70 days.
 Anyone who visits your profile daily watches it go by.
-
-<p align="center">
-  <img src="docs/website-desktop.jpg" alt="Film Reel Banner website showing Steamboat Willie as a film strip in an X/Twitter profile banner" width="800">
-</p>
-<p align="center">
-  <a href="https://pranitmalhotra.github.io/film-reel-banner-website/">Website</a>
-</p>
 
 ## Install
 
