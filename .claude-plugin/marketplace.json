@@ -4,6 +4,7 @@
   "plugins": [
     {
       "name": "film-reel-banner",
+      "displayName": "Film Reel Banner",
       "source": "./",
       "description": "A whole film, one strip a day, in your X/Twitter banner."
     }

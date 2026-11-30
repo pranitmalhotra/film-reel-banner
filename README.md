@@ -1,4 +1,4 @@
-# film-reel-banner
+# Film Reel Banner
 
 **A whole film, one strip a day, in your X/Twitter banner.**
 

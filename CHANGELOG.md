@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.3
+- Set the plugin display name to Film Reel Banner.
+
 ## 1.3.2
 - Show only the short tagline in the Claude Cowork plugin description.
 

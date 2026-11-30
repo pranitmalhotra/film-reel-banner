@@ -4,10 +4,10 @@ description: A whole film, one strip a day, in your X/Twitter banner.
 license: MIT
 compatibility: Needs ffmpeg and Python 3.9+ with Pillow and numpy to build; a browser the agent can drive while signed in to X/Twitter to post.
 metadata:
-  version: "1.3.2"
+  version: "1.3.3"
 ---
 
-# Film reel banner
+# Film Reel Banner
 
 A movie becomes a strip of 35mm-style film in the X/Twitter banner (1500x500). Each day the
 **reel** advances: today's banner starts on yesterday's last frame, so anyone who
