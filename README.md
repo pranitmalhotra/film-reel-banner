@@ -6,9 +6,9 @@ Pick a film. Every morning your header moves forward a few frames, opening on th
 frame where yesterday's left off. A typical copy of *Nosferatu* runs about 70 days.
 Anyone who visits your profile daily watches it go by.
 
-![Steamboat Willie, days 2–3 of 7: each banner opens on the previous day's last frame](docs/preview.jpg)
+![Film Reel Banner website showing Steamboat Willie as a film strip in an X/Twitter profile banner](docs/website-preview.jpg)
 
-*Steamboat Willie* (1928, US public domain)
+[Visit the Film Reel Banner website](https://pranitmalhotra.github.io/film-reel-banner-website/)
 
 ## Install
 
