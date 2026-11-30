@@ -6,11 +6,9 @@ Pick a film. Every morning your header moves forward a few frames, opening on th
 frame where yesterday's left off. A typical copy of *Nosferatu* runs about 70 days.
 Anyone who visits your profile daily watches it go by.
 
-Made for public-domain films, or films you have the rights to share.
+![Steamboat Willie, days 2–3 of 7: each banner opens on the previous day's last frame](docs/preview.jpg)
 
-![Steamboat Willie, days 2–4 of 7: each banner opens on the previous day's last frame](docs/preview.jpg)
-
-*Steamboat Willie* (1928, US public domain), days 2–4 of a seven-day reel.
+*Steamboat Willie* (1928, US public domain)
 
 ## Install
 
