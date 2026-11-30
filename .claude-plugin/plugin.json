@@ -1,7 +1,7 @@
 {
   "name": "film-reel-banner",
   "displayName": "Film Reel Banner",
-  "version": "1.3.4",
+  "version": "1.3.5",
   "description": "A whole film, one strip a day, in your X/Twitter banner.",
   "license": "MIT",
   "keywords": ["x", "twitter", "banner", "film", "cinema", "35mm", "ffmpeg"]

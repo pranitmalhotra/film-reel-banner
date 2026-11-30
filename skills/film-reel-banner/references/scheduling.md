@@ -34,6 +34,9 @@ by then the banner has been stuck for at least two days.
   folder, so no run stops to ask. The Claude desktop app must be open and online at run time. Tell the
   person whether the task's runs need their approval for each action, and that they can
   switch it to automatic approval in the task's settings if their org allows it.
+  Use Claude in Chrome or Computer Use in Chrome if it supports the file picker.
+  If neither upload method is available to a run, leave the day unposted and report
+  that it needs a supported Chrome connection. Never switch to the built-in browser.
 - **Claude Code:** use its scheduling feature if present. Otherwise use an OS scheduler
   that runs `claude -p "<prompt>"` with a browser tool configured (cron / launchd / Task
   Scheduler).

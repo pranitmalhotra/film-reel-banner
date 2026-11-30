@@ -4,7 +4,7 @@ description: A whole film, one strip a day, in your X/Twitter banner.
 license: MIT
 compatibility: Needs ffmpeg and Python 3.9+ with Pillow and numpy to build; a browser the agent can drive while signed in to X/Twitter to post.
 metadata:
-  version: "1.3.4"
+  version: "1.3.5"
 ---
 
 # Film Reel Banner
@@ -36,8 +36,11 @@ general video editing, and posting tweets are outside its scope.
 
 **Keep the person's part small.** They share the film; moving files around is your job.
 Never ask them to add, copy or stage the reel or a banner: copy what the browser needs
-into the session yourself. In Cowork, use the person's Chrome browser through Claude
-in Chrome. Ask for help connecting Chrome or signing in if needed. Get the profile
+into the session yourself. In Cowork, use Claude in Chrome for X/Twitter. The only
+fallback is Computer Use in the person's Chrome browser, if it can operate Chrome
+and use the file picker. Never open X/Twitter in Cowork's built-in browser. If neither
+option is ready, explain why and ask the person to connect Claude in Chrome or
+enable Computer Use if available. Ask them to sign in if needed. Get the profile
 URL from the signed-in browser as described in [references/upload-to-x.md](references/upload-to-x.md).
 Never ask the person for their X/Twitter handle.
 
@@ -142,9 +145,6 @@ the person needs to do (sign in to X/Twitter in that browser, or check the heade
 - **Overriding pacing** is for when the person asks (for example "make it 60 days"):
   `init --days N --frames-per-banner K`. `init` refuses more frames than the film can
   supply distinctly (about one per 0.75 s).
-- **X/Twitter blocks outside fetches.** The page's Content-Security-Policy stops `fetch()` to
-  other sites, so an image can't be pulled in by URL. Use a native file-upload tool,
-  or the base64 route in the upload reference.
 - **Huge rips:** build on the machine where the file already is. Analysis decodes only
   keyframes, so a 30 GB rip is fine. If the video has to be uploaded or transferred
   (size limits), send a 720p proxy instead. Banner frames are only ~350 px wide:

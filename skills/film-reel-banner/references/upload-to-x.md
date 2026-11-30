@@ -8,10 +8,14 @@ guessing coordinates.
 
 ## Pick the browser first
 
-In Cowork, use the person's Chrome browser through Claude in Chrome, and have them
-connect it if needed. On other surfaces, choose an available browser tool that can
-upload a file. Use the base64 route below only if the selected browser tool cannot
-upload the file. Record the browser used for the scheduled prompt.
+In Cowork, check for Claude in Chrome before opening X/Twitter and use it if it can
+upload files. Otherwise, use Computer Use only if it can control the person's Chrome
+and open the system file picker. If neither is ready, tell the person: "The built-in
+browser can't attach the banner file. Connect Claude in Chrome, or enable Computer
+Use if it can control Chrome." Pause posting until one is available. Never open
+X/Twitter in Cowork's built-in browser, including for profile lookup and verification.
+On other surfaces, choose a browser tool that supports file uploads. Record the
+upload method for the scheduled prompt.
 
 Open X/Twitter in that browser and click **Profile** in the signed-in account's main
 navigation. Read the resulting profile URL from the browser and keep it for
@@ -24,7 +28,8 @@ before uploading.
 
 ## 0. Record the current banner (for verification)
 
-On the signed-in profile page run:
+When the browser tool supports JavaScript, read the current banner from the
+signed-in profile page:
 
 ```js
 document.querySelector('a[href$="/header_photo"] img')?.src
@@ -34,6 +39,8 @@ document.querySelector('a[href$="/header_photo"] img')?.src
 
 Banner URLs look like `https://pbs.twimg.com/profile_banners/<user-id>/<timestamp>/1500x500`.
 The timestamp changes with every new upload. `null` means there is no banner yet.
+With Computer Use, use the visible profile and verify the new header using the
+screenshot fallback in step 4.
 
 ## 1. Open Edit profile
 
@@ -44,7 +51,9 @@ for future runs. On a scheduled run, run `mark-failed --reason signed-out` and s
 
 ## 2. Put the file on the header input
 
-The dialog has two file inputs (`input[type=file]`, usually `data-testid="fileInput"`):
+With Computer Use, click the header photo control (above the avatar), then choose
+the banner in the system file picker using a path on the linked computer. With a
+browser tool, the dialog has two file inputs (`input[type=file]`, usually `data-testid="fileInput"`):
 the **first is the header**, the second the avatar. Confirm before uploading:
 
 ```js
@@ -54,10 +63,7 @@ the **first is the header**, the second the avatar. Confirm before uploading:
 }))
 ```
 
-Pick the input whose nearby label mentions banner/header. Then use whichever route
-the browser supports:
-
-### Route A: native file upload (preferred, costs no context)
+Pick the input whose nearby label mentions banner/header.
 
 If the browser tool can set a file input from a path (Claude in Chrome
 `file_upload`, Playwright `setInputFiles`, etc.), upload a copy of the banner that the
@@ -67,34 +73,9 @@ often refuse files elsewhere on disk, even in a folder you can read.
 - Reel on this machine → copy the banner into the session's working or outputs folder.
 - Reel on a linked computer → stage it into the session (`device_stage_files`).
 
-Upload the copy. If you can't reach the reel at all, request access to its folder (a
-prompt they approve). Only if the copy is refused too, use Route B, and ask the person
-for help only when both routes fail.
-
-### Route B: base64 injection (browsers that can't upload files)
-
-X/Twitter's Content-Security-Policy blocks fetching the image from any other site, so the bytes
-travel through the JavaScript calls. `reel.py b64` re-encodes to ≤110 KB (about 3 chunks).
-
-1. `python3 "<reel>/reel.py" b64 "<reel>" --day N --chunk-index 0` prints `n_chunks` and `chunk`.
-2. For each index `i` from 0 to `n_chunks-1`, get that chunk and run in the page:
-   ```js
-   (window.__reel ??= [])[i] = "<chunk i>"; window.__reel.filter(Boolean).length
-   ```
-   (Substitute the number for `i`.) Paste each chunk exactly as printed. Don't shorten it.
-3. Assemble and attach (set `INPUT_INDEX` from the check above, usually 0):
-   ```js
-   const b64 = window.__reel.join('');
-   const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-   const file = new File([bytes], 'day-NNNN.jpg', { type: 'image/jpeg' });
-   const input = document.querySelectorAll('[role="dialog"] input[type=file]')[INPUT_INDEX];
-   const dt = new DataTransfer(); dt.items.add(file);
-   input.files = dt.files;
-   input.dispatchEvent(new Event('change', { bubbles: true }));
-   delete window.__reel;
-   ({ size: file.size, attached: input.files.length })
-   ```
-   `size` must equal the `bytes` value `reel.py b64` reported.
+Upload the copy. If the upload method is unavailable, follow the browser selection
+rules above. If the scheduled run cannot upload, record an `upload-failed` failure
+and leave the day unposted.
 
 ## 3. Apply the crop, then save
 
@@ -109,7 +90,8 @@ travel through the JavaScript calls. `reel.py b64` re-encodes to ≤110 KB (abou
 
 ## 4. Verify
 
-Return to the captured profile URL and read the banner URL again (step 0).
+Return to the captured profile URL. With Computer Use, go straight to the screenshot
+fallback. Otherwise, read the banner URL again (step 0).
 
 - **The timestamp changed** → posted. Run `mark-posted`.
 - **The timestamp is the same** → the upload didn't take. One retry from step 1. If
