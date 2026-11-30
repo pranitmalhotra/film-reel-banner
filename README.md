@@ -50,7 +50,11 @@ your **Downloads** folder. Then:
 
 The agent looks up the film's rights status and tells you once, asks whether to trim
 logos and credits, builds every banner, shows you a preview to approve (days 1–2 and
-the last two days), posts Day 1 with you watching, then schedules the daily advance.
+the last two days), and posts Day 1 with you watching. In Cowork, it asks once to
+save under `Downloads/FilmReels` for the daily updates and finds your X/Twitter
+profile in Chrome. If Downloads is unavailable, it uses a folder it can already
+write to or offers the reel as a ZIP. The daily schedule needs ongoing read and
+write access to the reel.
 
 Requirements: `ffmpeg`, Python 3.9+, `pillow` and `numpy` (for the build), and a
 browser tool your agent can drive while you're signed in to X/Twitter.

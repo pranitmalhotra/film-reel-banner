@@ -1,14 +1,17 @@
 # Schedule the daily advance
 
 Each run is a fresh session with no memory of setup, so the scheduled prompt must name
-everything it needs.
+everything it needs. Use the absolute path where setup saved the reel, normally
+`~/Downloads/FilmReels/<film-slug>` expanded to the person's home directory in
+Cowork. Use the profile URL observed in the signed-in browser during setup.
 
 ## The prompt (fill in the blanks)
 
 ```
 Use the film-reel-banner skill to do the daily advance for the reel at <ABSOLUTE REEL PATH>.
-My X/Twitter handle is @<handle>. Upload with the <browser> browser.
+Use <browser> to open the signed-in X/Twitter profile and confirm it matches <PROFILE URL> before uploading.
 If the browser is signed out of X/Twitter, don't try to sign in. Leave the day unposted and tell me.
+If the signed-in profile cannot be confirmed or differs from the target, leave the day unposted and tell me.
 If reel.py returns a warning, make it the first line of your report.
 ```
 

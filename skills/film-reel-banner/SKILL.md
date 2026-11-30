@@ -4,7 +4,7 @@ description: A whole film, one strip a day, in your X/Twitter banner.
 license: MIT
 compatibility: Needs ffmpeg and Python 3.9+ with Pillow and numpy to build; a browser the agent can drive while signed in to X/Twitter to post.
 metadata:
-  version: "1.3.3"
+  version: "1.3.4"
 ---
 
 # Film Reel Banner
@@ -36,18 +36,20 @@ general video editing, and posting tweets are outside its scope.
 
 **Keep the person's part small.** They share the film; moving files around is your job.
 Never ask them to add, copy or stage the reel or a banner: copy what the browser needs
-into the session yourself. Pick the browser yourself too. Ask only for what they alone
-can do (sign in to X/Twitter, connect the browser, approve a permission prompt) and the
-questions in these steps.
+into the session yourself. In Cowork, use the person's Chrome browser through Claude
+in Chrome. Ask for help connecting Chrome or signing in if needed. Get the profile
+URL from the signed-in browser as described in [references/upload-to-x.md](references/upload-to-x.md).
+Never ask the person for their X/Twitter handle.
 
 1. **Get the video.** Three ways, take whichever the person uses:
    - attached in the chat (works for small files only);
    - a path they give you;
-   - "it's in my Downloads": get access to the Downloads folder (if your environment
-     needs a folder-access request, make it), then run
+   - "it's in my Downloads": get access to the Downloads folder, then run
      `python3 scripts/reel.py find ~/Downloads`. It lists videos newest first with
      length and resolution. If several could be it, ask which. Skip anything marked
-     `maybe_still_downloading`.
+     `maybe_still_downloading`. In Cowork, when requesting Downloads access here,
+     explain that it will also save the reel there for the daily updates. Reuse that
+     approval in step 4 if it covers writing.
 
    Run `reel.py` where the file lives and read it in place; don't copy multi-GB
    files around. The video is only needed until `build` finishes. After that the reel
@@ -66,7 +68,25 @@ questions in these steps.
    or end credits?" Options: no, it's a classic or silent film (trim nothing) / yes,
    a modern film (about 1 min at the start, 8 min at the end) / I'll give times.
    Never guess the trim for the person: a silent film's real ending is easy to cut.
-4. **Build.** Pacing is automatic. **Do not ask about days or frames per banner.**
+4. **Choose where to save, then build.** In Cowork, ask once: "Can I save the reel
+   in Downloads so the daily updates can pick it up from there?" Use the folder
+   permission prompt for that question if write access is needed. If the person
+   already approved saving there and Downloads is writable, proceed directly.
+   Save to `~/Downloads/FilmReels/<film-slug>` and use that reel's absolute path
+   for the schedule. If they decline or Downloads remains unwritable, skip Downloads
+   and use the first available fallback:
+   - The video's local parent folder, if already writable. Outside Cowork, start here.
+   - A local folder already connected to the task. Save under its `FilmReels/<film-slug>`.
+   - The task's output workspace. Save under `FilmReels/<film-slug>` and deliver a
+     downloadable ZIP of the complete reel, including `reel.py`, `reel.json`,
+     `state.json`, and the banners.
+
+   A video attachment or read access to a file does not grant write access to its
+   parent. If writing to a candidate fails for lack of permission, use the next one.
+   After the Downloads request, use existing access for any fallback. Tell the person
+   where the reel was saved or share its download link.
+
+   Pacing is automatic. **Do not ask about days or frames per banner.**
    `init` reads the picture's aspect ratio (after cropping letterbox bars) and chooses
    frames per banner so each frame stays readable on a phone (scope 3, 16:9 4, 4:3 5),
    then spreads the film at roughly one still per 20 s, capped at 120 days.
@@ -75,10 +95,7 @@ questions in these steps.
    python3 scripts/reel.py build "<reel>"      # analyse → select → extract → render → verify
    ```
    Tell the person `init`'s `summary` line in one sentence. `build` must end with
-   `"ok": true` and no `problems`. A feature film takes a few minutes. Put the reel on
-   their computer, never in a temporary workspace (see **Keep the person's part small**):
-   - the film came from a folder you can already write to → `<that folder>/FilmReels/<film-slug>`;
-   - otherwise → `~/FilmReels/<film-slug>`, requesting that access once if you need it.
+   `"ok": true` and no `problems`. A feature film takes a few minutes.
    Needs ffmpeg, Python 3.9+, Pillow and numpy; install any that are missing.
 5. **Human checkpoint.** Show `<reel>/preview.jpg`: days 1–2 and the last two days.
    Ask for approval before anything goes public. The last days should show the film's
@@ -87,10 +104,13 @@ questions in these steps.
    switched off: `python3 scripts/reel.py render "<reel>" --look clean` (redraws every
    banner, keeps progress; `--look film` switches back). Don't call it real 35mm. If they show credits or a logo, `init --force` with a larger
    `--skip-end` (this resets progress). `render --day N --force` redraws one banner.
-6. **First advance with the person watching.** Run Daily advance once. They may need
-   to sign in to X/Twitter in the browser.
-7. **Schedule it.** Create a daily scheduled task per
-   [references/scheduling.md](references/scheduling.md).
+6. **First advance with the person watching.** Run Daily advance once. Capture the
+   signed-in profile URL during upload and use it in the scheduled task.
+7. **Schedule it** using [references/scheduling.md](references/scheduling.md) if the
+   scheduled task can read the saved reel and persist changes to `state.json` across
+   runs. For a reel built in the task's output workspace, verify that access from a
+   separate run before enabling auto-posting. If access cannot be verified, deliver
+   the complete ZIP with the latest progress and say that daily posting is unscheduled.
 
 ## Daily advance
 

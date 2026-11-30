@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.4
+- Cowork finds the signed-in X/Twitter profile in Chrome and verifies the same account before scheduled uploads.
+- Cowork asks once to save the reel in Downloads for daily updates, with a writable folder or downloadable ZIP as a fallback.
+
 ## 1.3.3
 - Set the plugin display name to Film Reel Banner.
 

@@ -8,14 +8,23 @@ guessing coordinates.
 
 ## Pick the browser first
 
-Use a browser tool that can **upload a file** (Claude in Chrome, Playwright). It takes
-seconds. The base64 route below works in browsers that can't, but it's slow: only use
-it if no upload-capable browser is available, and say so before starting. Choose the
-browser yourself (ask only if none is connected) and name it in the scheduled prompt.
+In Cowork, use the person's Chrome browser through Claude in Chrome, and have them
+connect it if needed. On other surfaces, choose an available browser tool that can
+upload a file. Use the base64 route below only if the selected browser tool cannot
+upload the file. Record the browser used for the scheduled prompt.
+
+Open X/Twitter in that browser and click **Profile** in the signed-in account's main
+navigation. Read the resulting profile URL from the browser and keep it for
+verification and scheduling. If signed out, ask the person to sign in during setup.
+Never ask for their handle. On scheduled runs, compare the signed-in profile URL
+with the scheduled target before editing, ignoring trailing slashes, query strings,
+and handle casing. If signed out, record a `signed-out` failure. If the profile
+cannot be confirmed or the account differs, record an `unverified` failure and stop
+before uploading.
 
 ## 0. Record the current banner (for verification)
 
-On `https://x.com/<handle>` run:
+On the signed-in profile page run:
 
 ```js
 document.querySelector('a[href$="/header_photo"] img')?.src
@@ -100,7 +109,7 @@ travel through the JavaScript calls. `reel.py b64` re-encodes to ≤110 KB (abou
 
 ## 4. Verify
 
-Reload `https://x.com/<handle>` and read the banner URL again (step 0).
+Return to the captured profile URL and read the banner URL again (step 0).
 
 - **The timestamp changed** → posted. Run `mark-posted`.
 - **The timestamp is the same** → the upload didn't take. One retry from step 1. If
