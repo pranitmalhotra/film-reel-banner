@@ -464,7 +464,7 @@ PERF_INSET = 2.01      # film edge to hole, mm (frame numbers are printed here)
 PERF_RADIUS = 0.51
 SUPERSAMPLE = 4        # holes are drawn large and scaled down for clean corners
 GAP = 14               # space between frames
-MAX_STRIP = BANNER_H * 0.72   # keep clear of X's top/bottom crop and the avatar
+MAX_STRIP = BANNER_H * 0.72   # keep clear of X/Twitter's top/bottom crop and the avatar
 MIN_FRAME_H = 175      # smaller frames turn to mush on a phone
 TARGET_GAP_S = 20      # aim for one still per ~20 s of film
 MIN_DAYS, MAX_DAYS = 7, 120
@@ -616,7 +616,7 @@ def film_cell(im, idx: int):
         a += glow * tint * 38
 
     # grain: luminance-weighted (strongest in the mid-tones), slightly clumped so it
-    # survives X's JPEG re-encode instead of smearing away like per-pixel noise
+    # survives X/Twitter's JPEG re-encode instead of smearing away like per-pixel noise
     hp = lum - np.asarray(Image.fromarray(lum.clip(0, 255).astype(np.uint8))
                           .filter(ImageFilter.GaussianBlur(1.5))).astype(np.float32)
     existing = 1.4826 * float(np.median(np.abs(hp)))
@@ -704,7 +704,7 @@ def render_banner(cfg, sel, fdir: Path, day: int) -> Image.Image:
             d.text((x + cw * 0.08, bot), f"\u25B8 {idx}", font=ef, fill=EDGE)
             d.text((x + cw * 0.58, bot), f"\u25B8 {idx}A", font=ef, fill=EDGE)
 
-    # label above the strip, top-right (bottom-left is covered by the avatar on X)
+    # label above the strip, top-right (bottom-left is covered by the avatar on X/Twitter)
     if cfg.get("label", True):
         f1 = font(22)
         label = f"DAY {day:03d} / {D:03d}"
@@ -802,7 +802,7 @@ def cmd_verify(a):
                 problems.append(f"{p.name} is {im.size}, expected {BANNER_W}x{BANNER_H}")
         sizes.append(p.stat().st_size)
         if p.stat().st_size > 2 * 1024 * 1024:
-            problems.append(f"{p.name} is over X's 2 MB header limit")
+            problems.append(f"{p.name} is over X/Twitter's 2 MB header limit")
     # continuity: last frame of day d must be first frame of day d+1
     for day in range(1, D):
         if window(day, k)[-1] != window(day + 1, k)[0]:
@@ -855,7 +855,7 @@ def health(st: dict, tz_offset_min: int | None) -> dict:
         warnings.append(f"Day {f['day']} has failed {f['count']} times since {f['first_at'][:10]}"
                         f" (last reason: {f.get('reason') or 'not given'}).")
     if days_since is not None and days_since >= STALL_DAYS:
-        warnings.append(f"No new banner for {days_since} days; X still shows day {st['last_posted_day']}.")
+        warnings.append(f"No new banner for {days_since} days; X/Twitter still shows day {st['last_posted_day']}.")
     return {"days_since_last_post": days_since, "failed_attempts": f.get("count", 0),
             "warning": " ".join(warnings) or None}
 
@@ -932,7 +932,7 @@ def cmd_status(a):
 def cmd_b64(a):
     """Emit a banner as base64 chunks, for browsers that cannot upload a file path.
 
-    X's Content-Security-Policy blocks the page from fetching images from other
+    X/Twitter's Content-Security-Policy blocks the page from fetching images from other
     origins, so the bytes have to travel inside the JavaScript calls themselves.
     Every byte costs context, hence the small re-encoded transport copy.
     """
@@ -994,7 +994,7 @@ def main():
             p.add_argument("--force", action="store_true", help="redo existing files")
         if name in ("render", "build"):
             p.add_argument("--max-kb", type=int, default=110,
-                           help="JPEG size cap; small banners upload cheaply and X re-encodes anyway")
+                           help="JPEG size cap; small banners upload cheaply and X/Twitter re-encodes anyway")
         if name == "render":
             p.add_argument("--day", type=int, help="render just this day (overwrites it)")
             p.add_argument("--look", choices=LOOKS,

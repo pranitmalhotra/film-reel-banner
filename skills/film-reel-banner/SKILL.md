@@ -1,15 +1,15 @@
 ---
 name: film-reel-banner
-description: Plays a whole movie in an X (Twitter) profile banner, one strip of film per day. Use when someone wants to turn a video or film into a film-reel header/banner, set up the daily banner schedule, or when a scheduled run asks to advance the reel. Not for one-off banner design, general video editing, or posting tweets.
+description: Plays a whole movie in an X/Twitter profile banner, one strip of film per day. Use when someone wants to turn a video or film into a film-reel header/banner, set up the daily banner schedule, or when a scheduled run asks to advance the reel. Not for one-off banner design, general video editing, or posting tweets.
 license: MIT
-compatibility: Needs ffmpeg and Python 3.9+ with Pillow and numpy to build; a browser the agent can drive while signed in to X to post.
+compatibility: Needs ffmpeg and Python 3.9+ with Pillow and numpy to build; a browser the agent can drive while signed in to X/Twitter to post.
 metadata:
   version: "1.3.0"
 ---
 
 # Film reel banner
 
-A movie becomes a strip of 35mm-style film in the X banner (1500x500). Each day the
+A movie becomes a strip of 35mm-style film in the X/Twitter banner (1500x500). Each day the
 **reel** advances: today's banner starts on yesterday's last frame, so anyone who
 checks the profile daily watches the film go by. It's made for public-domain films, or
 films the person has the rights to share; what they post is their responsibility.
@@ -34,7 +34,7 @@ Trust its output over your own arithmetic about days and frames.
 **Keep the person's part small.** They share the film; moving files around is your job.
 Never ask them to add, copy or stage the reel or a banner: copy what the browser needs
 into the session yourself. Pick the browser yourself too. Ask only for what they alone
-can do (sign in to X, connect the browser, approve a permission prompt) and the
+can do (sign in to X/Twitter, connect the browser, approve a permission prompt) and the
 questions in these steps.
 
 1. **Get the video.** Three ways, take whichever the person uses:
@@ -55,7 +55,7 @@ questions in these steps.
    - Public domain → say so in a few words and move on.
    - Not public domain, or unclear → state it once, plainly: the skill is made for
      public-domain films or films they have the rights to share, and daily frames
-     from a copyrighted film can draw DMCA takedowns on their X account. Then ask once:
+     from a copyrighted film can draw DMCA takedowns on their X/Twitter account. Then ask once:
      go ahead, or pick another film. If they go ahead, that's their call. Don't
      repeat the warning, ask them to justify it, or push alternatives, and never
      raise it again on daily runs.
@@ -85,7 +85,7 @@ questions in these steps.
    banner, keeps progress; `--look film` switches back). Don't call it real 35mm. If they show credits or a logo, `init --force` with a larger
    `--skip-end` (this resets progress). `render --day N --force` redraws one banner.
 6. **First advance with the person watching.** Run Daily advance once. They may need
-   to sign in to X in the browser.
+   to sign in to X/Twitter in the browser.
 7. **Schedule it.** Create a daily scheduled task per
    [references/scheduling.md](references/scheduling.md).
 
@@ -96,9 +96,9 @@ questions in these steps.
    - `finished` → the film has played. Tell the person; offer a new film. Stop.
    - `post` → continue with `day` and `banner`. If it has a `warning`, the reel is
      stalling: carry on, but put the warning first in your report (step 5).
-2. Upload `banner` as the X header by following
+2. Upload `banner` as the X/Twitter header by following
    [references/upload-to-x.md](references/upload-to-x.md).
-3. Verify: the profile's banner image URL changed, or, if X's markup hides it, the
+3. Verify: the profile's banner image URL changed, or, if X/Twitter's markup hides it, the
    screenshot fallback in the upload reference. Do not mark the day posted on a claim
    of success alone.
 4. `python3 "<reel>/reel.py" mark-posted "<reel>" --day <day>`
@@ -108,7 +108,7 @@ If the upload fails or can't be confirmed, don't mark the day posted. Run
 `python3 "<reel>/reel.py" mark-failed "<reel>" --day <day> --reason <signed-out|upload-failed|unverified>`
 and report the reason. The next run retries the same day, so the reel never skips
 frames. When `mark-failed` returns a `warning`, open the report with it and say what
-the person needs to do (sign in to X in that browser, or check the header and confirm).
+the person needs to do (sign in to X/Twitter in that browser, or check the header and confirm).
 
 ## Gotchas
 
@@ -119,7 +119,7 @@ the person needs to do (sign in to X in that browser, or check the header and co
 - **Overriding pacing** is for when the person asks (for example "make it 60 days"):
   `init --days N --frames-per-banner K`. `init` refuses more frames than the film can
   supply distinctly (about one per 0.75 s).
-- **X blocks outside fetches.** The page's Content-Security-Policy stops `fetch()` to
+- **X/Twitter blocks outside fetches.** The page's Content-Security-Policy stops `fetch()` to
   other sites, so an image can't be pulled in by URL. Use a native file-upload tool,
   or the base64 route in the upload reference.
 - **Huge rips:** build on the machine where the file already is. Analysis decodes only
@@ -130,12 +130,12 @@ the person needs to do (sign in to X in that browser, or check the header and co
   intentional black borders, re-run `init --no-crop`.
 - **Dark films:** `select` avoids black frames, but night-heavy films still show many
   dark frames. Say so at the checkpoint rather than brightening frames.
-- **Keep the strip centred.** X crops the banner's top and bottom on some screens and
+- **Keep the strip centred.** X/Twitter crops the banner's top and bottom on some screens and
   the avatar covers the bottom-left. Don't move the strip or the DAY label there.
 
 ## Files
 
 - `scripts/reel.py` — all commands; `reel.py <cmd> -h` for flags.
-- `references/upload-to-x.md` — browser steps to replace the X header, and verification.
+- `references/upload-to-x.md` — browser steps to replace the X/Twitter header, and verification.
 - `references/scheduling.md` — setting up the daily run on each surface.
 - `references/films.md` — public-domain films that suit the format.

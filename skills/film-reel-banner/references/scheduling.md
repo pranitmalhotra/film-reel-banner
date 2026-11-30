@@ -7,8 +7,8 @@ everything it needs.
 
 ```
 Use the film-reel-banner skill to do the daily advance for the reel at <ABSOLUTE REEL PATH>.
-My X handle is @<handle>. Upload with the <browser> browser.
-If the browser is signed out of X, don't try to sign in. Leave the day unposted and tell me.
+My X/Twitter handle is @<handle>. Upload with the <browser> browser.
+If the browser is signed out of X/Twitter, don't try to sign in. Leave the day unposted and tell me.
 If reel.py returns a warning, make it the first line of your report.
 ```
 

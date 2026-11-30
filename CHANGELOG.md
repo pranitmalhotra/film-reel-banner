@@ -15,7 +15,7 @@
 - Stall warnings: `reel.py mark-failed` records a run that couldn't post (signed out, upload failed, unconfirmed). `next` and `status` return a `warning` after two failures on the same day or two days without a new banner.
 - States throughout (README, skill, film list, `reel.py --help`) that the project is made for public-domain films or films you have the rights to share.
 - Rights check informs once, then defers: the agent works out the film's status itself, states the DMCA risk once if it isn't public domain, and goes ahead if the person chooses to.
-- Fallback verification: if X's markup hides the banner URL, the agent reads the DAY label (or the edge code) from a screenshot of the header instead of re-uploading every day.
+- Fallback verification: if X/Twitter's markup hides the banner URL, the agent reads the DAY label (or the edge code) from a screenshot of the header instead of re-uploading every day.
 
 ## 1.1.0
 - Pacing is automatic: frames per banner and run length are chosen from the film's aspect ratio and length. The skill no longer asks.

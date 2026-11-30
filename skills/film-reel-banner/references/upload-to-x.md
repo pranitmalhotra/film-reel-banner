@@ -1,8 +1,8 @@
-# Upload a banner to X
+# Upload a banner to X/Twitter
 
 Goal: replace the profile header with `<reel>/banners/day-NNNN.jpg`, then prove it changed.
 
-X's markup changes often. The selectors below are starting points: if one misses,
+X/Twitter's markup changes often. The selectors below are starting points: if one misses,
 find the control by its visible text or aria-label (`find` / `read_page`) rather than
 guessing coordinates.
 
@@ -29,7 +29,7 @@ The timestamp changes with every new upload. `null` means there is no banner yet
 ## 1. Open Edit profile
 
 Go to `https://x.com/settings/profile`, which opens the Edit profile dialog.
-If X redirects to a login page, stop. Never type their password. If the person is
+If X/Twitter redirects to a login page, stop. Never type their password. If the person is
 there, ask them to sign in themselves in that browser and wait; the sign-in persists
 for future runs. On a scheduled run, run `mark-failed --reason signed-out` and stop.
 
@@ -64,7 +64,7 @@ for help only when both routes fail.
 
 ### Route B: base64 injection (browsers that can't upload files)
 
-X's Content-Security-Policy blocks fetching the image from any other site, so the bytes
+X/Twitter's Content-Security-Policy blocks fetching the image from any other site, so the bytes
 travel through the JavaScript calls. `reel.py b64` re-encodes to ≤110 KB (about 3 chunks).
 
 1. `python3 "<reel>/reel.py" b64 "<reel>" --day N --chunk-index 0` prints `n_chunks` and `chunk`.
@@ -106,7 +106,7 @@ Reload `https://x.com/<handle>` and read the banner URL again (step 0).
 - **The timestamp is the same** → the upload didn't take. One retry from step 1. If
   it's still the same, run `mark-failed --reason upload-failed`, report what you saw
   (screenshot), and stop.
-- **No URL can be read** (`null` right after a save, or the script errors) → X has
+- **No URL can be read** (`null` right after a save, or the script errors) → X/Twitter has
   changed its markup and this check can't tell either way. Use the fallback below.
   Don't upload again: the banner may well be up already.
 

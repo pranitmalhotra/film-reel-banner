@@ -1,6 +1,6 @@
 # film-reel-banner
 
-**A whole film, one strip a day, in your X banner.**
+**A whole film, one strip a day, in your X/Twitter banner.**
 
 Pick a film. Every morning your header moves forward a few frames, opening on the
 frame where yesterday's left off. A typical copy of *Nosferatu* runs about 70 days.
@@ -46,14 +46,14 @@ Reels you've already built keep working across updates: the reel folder carries 
 Give the agent your video any of three ways: attach it, paste its path, or say it's in
 your **Downloads** folder. Then:
 
-> Turn this into a film reel banner for my X profile.
+> Turn this into a film reel banner for my X/Twitter profile.
 
 The agent looks up the film's rights status and tells you once, asks whether to trim
 logos and credits, builds every banner, shows you a preview to approve (days 1–2 and
 the last two days), posts Day 1 with you watching, then schedules the daily advance.
 
 Requirements: `ffmpeg`, Python 3.9+, `pillow` and `numpy` (for the build), and a
-browser tool your agent can drive while you're signed in to X.
+browser tool your agent can drive while you're signed in to X/Twitter.
 
 ## Run the script yourself
 
