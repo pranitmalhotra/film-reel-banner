@@ -66,8 +66,9 @@ class SkillFiles(unittest.TestCase):
         self.assertNotRegex(self.front["description"], r"[<>]")
         self.assertLessEqual(set(self.front), {"name", "description", "license", "compatibility", "metadata"})
 
-    def test_description_says_when_not_to_use(self):
-        self.assertRegex(self.front["description"], r"\bNot for\b")
+    def test_description_matches_plugin_tagline(self):
+        plugin = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text())
+        self.assertEqual(self.front["description"], plugin["description"])
 
     def test_body_is_lean(self):
         self.assertLess(len(self.text.splitlines()), 500)

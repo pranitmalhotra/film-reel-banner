@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.2
+- Show only the short tagline in the Claude Cowork plugin description.
+
 ## 1.3.1
 - The README preview shows two *Steamboat Willie* strips.
 - Use X/Twitter consistently across the project.

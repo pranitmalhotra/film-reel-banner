@@ -1,10 +1,10 @@
 ---
 name: film-reel-banner
-description: Plays a whole movie in an X/Twitter profile banner, one strip of film per day. Use when someone wants to turn a video or film into a film-reel header/banner, set up the daily banner schedule, or when a scheduled run asks to advance the reel. Not for one-off banner design, general video editing, or posting tweets.
+description: A whole film, one strip a day, in your X/Twitter banner.
 license: MIT
 compatibility: Needs ffmpeg and Python 3.9+ with Pillow and numpy to build; a browser the agent can drive while signed in to X/Twitter to post.
 metadata:
-  version: "1.3.1"
+  version: "1.3.2"
 ---
 
 # Film reel banner
@@ -23,6 +23,9 @@ Words used throughout:
 Trust its output over your own arithmetic about days and frames.
 
 ## Decide the mode
+
+Use this skill to set up or advance a daily film reel. One-off banner design,
+general video editing, and posting tweets are outside its scope.
 
 - No reel yet, or the person shares a video → **Setup**.
 - A scheduled run, or "advance / next frame / update the banner" → **Daily advance**.
