@@ -4,7 +4,7 @@ description: Plays a whole movie in an X/Twitter profile banner, one strip of fi
 license: MIT
 compatibility: Needs ffmpeg and Python 3.9+ with Pillow and numpy to build; a browser the agent can drive while signed in to X/Twitter to post.
 metadata:
-  version: "1.3.0"
+  version: "1.3.1"
 ---
 
 # Film reel banner

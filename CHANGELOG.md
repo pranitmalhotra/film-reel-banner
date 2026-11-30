@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+- The README preview shows two *Steamboat Willie* strips.
+- Use X/Twitter consistently across the project.
+
 ## 1.3.0
 - The strip now follows 35mm still-film proportions: continuous sprocket holes and frame numbers with the title in the outer margins. Timecodes are gone from under the frames.
 - Film look on colour films: a gentle print tone and separate grain per colour layer. Black-and-white films keep their tones.

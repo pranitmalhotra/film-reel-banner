@@ -468,7 +468,7 @@ MAX_STRIP = BANNER_H * 0.72   # keep clear of X/Twitter's top/bottom crop and th
 MIN_FRAME_H = 175      # smaller frames turn to mush on a phone
 TARGET_GAP_S = 20      # aim for one still per ~20 s of film
 MIN_DAYS, MAX_DAYS = 7, 120
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 
 # The "film" look is simulated: grain, halation, gate weave and density flicker are
 # drawn by this script, not scanned from a print. "clean" shows the frames as they are.
